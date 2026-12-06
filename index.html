@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luyện Phát Âm & Nhận Mặt Chữ - Giáo Trình Hán Ngữ 1</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        .hanzi-font {
+            font-family: 'Noto Serif SC', serif;
+        }
+        /* Tùy chỉnh thanh cuộn */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .tone-btn:active {
+            transform: scale(0.95);
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Header & Audio Controller Bar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-red-600 text-white flex items-center justify-center font-bold text-xl shadow-sm">
+                        汉
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-bold text-slate-900 leading-tight">Luyện Phát Âm & Nhận Mặt Chữ</h1>
+                        <p class="text-xs text-slate-500">Giáo trình Hán ngữ 1 (Tập 1 - Quyển Thượng • Bài 1 - 15)</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <nav class="flex space-x-1 sm:space-x-2 mt-3 overflow-x-auto pb-1">
+                <button onclick="switchTab('dictation')" id="tab-dictation" class="tab-btn active flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold bg-red-600 text-white shadow-xs transition whitespace-nowrap">
+                    <i class="fa-solid fa-headphones"></i>
+                    <span>1. Nghe & Điền Khuyết (Pinyin)</span>
+                </button>
+                <button onclick="switchTab('sandhi')" id="tab-sandhi" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100 transition whitespace-nowrap">
+                    <i class="fa-solid fa-wave-square"></i>
+                    <span>2. Biến Điệu & Thanh Nhẹ (Pinyin)</span>
+                </button>
+                <button onclick="switchTab('hanzi')" id="tab-hanzi" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100 transition whitespace-nowrap">
+                    <i class="fa-solid fa-eye"></i>
+                    <span>3. Nhận Mặt Chữ & Đọc (100% Chữ Hán)</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        
+        <!-- Message Toast (Thay thế alert) -->
+        <div id="toastBox" class="fixed bottom-5 right-5 z-50 transform transition-all duration-300 translate-y-20 opacity-0 pointer-events-none">
+            <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-3 text-sm font-medium">
+                <i id="toastIcon" class="fa-solid fa-circle-info text-blue-400"></i>
+                <span id="toastMessage">Thông báo</span>
+            </div>
+        </div>
+
+        <!-- ===================================================================== -->
+        <!-- SECTION 1: NGHE & ĐIỀN KHUYẾT (THANH MẪU, VẬN MẪU, THANH ĐIỆU)         -->
+        <!-- ===================================================================== -->
+        <section id="section-dictation" class="space-y-6">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900">Bài Tập Nghe & Điền Khuyết (Chỉ Pinyin)</h2>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="dictationLessonSelect" onchange="renderDictationExercises()" class="px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-red-500">
+                            <option value="all">Tất cả các bài (Bài 1 - 10)</option>
+                            <option value="1">Bài 1: b p m f d t n l g k h | a o e i u ü</option>
+                            <option value="2">Bài 2: an en ang eng ong</option>
+                            <option value="3">Bài 3: j q x | ia ie iao iu ian in iang ing üe üan ün iong</option>
+                            <option value="4">Bài 4: z c s | -i er ua uo uai ui uan un uang ueng</option>
+                            <option value="5">Bài 5: zh ch sh r | -i</option>
+                            <option value="6-10">Bài 6 - 10: Phân biệt âm & thanh điệu tổng hợp</option>
+                        </select>
+                        <select id="dictationModeSelect" onchange="renderDictationExercises()" class="px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-red-500">
+                            <option value="initial">Điền Thanh Mẫu (Phụ âm đầu)</option>
+                            <option value="final">Điền Vận Mẫu (Nguyên âm)</option>
+                            <option value="full">Điền Cả Âm Tiết (Kèm thanh điệu)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Bảng hỗ trợ gõ thanh điệu Pinyin (Ghim cố định khi cuộn trang) -->
+                <div class="sticky top-[106px] sm:top-[110px] z-20 mt-4 bg-amber-50/95 backdrop-blur-xs border border-amber-300 shadow-sm rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+                    <div class="text-xs text-amber-900 font-semibold flex items-center gap-1.5">
+                        <i class="fa-solid fa-keyboard text-amber-600"></i>
+                        <span>Thanh công cụ chèn thanh điệu (Click vào ô trống rồi bấm dấu):</span>
+                    </div>
+                    <div class="flex flex-wrap gap-1" id="toneToolbar">
+                        <!-- Các nút dấu thanh sẽ được render bằng JS -->
+                    </div>
+                </div>
+
+                <!-- Danh sách bài tập điền khuyết -->
+                <div id="dictationGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-5">
+                    <!-- Render JS -->
+                </div>
+
+                <div class="mt-6 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                    <div class="text-sm font-medium text-slate-600">
+                        Kết quả: <span id="dictationScore" class="font-bold text-red-600">0</span> / <span id="dictationTotal">0</span> câu đúng
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="resetDictation()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold rounded-xl transition">
+                            <i class="fa-solid fa-rotate-right mr-1"></i> Làm lại
+                        </button>
+                        <button onclick="checkAllDictation()" class="px-5 py-2 bg-red-600 hover:bg-red-700 text-white text-sm font-semibold rounded-xl shadow-xs transition">
+                            <i class="fa-solid fa-check-double mr-1"></i> Kiểm tra tất cả
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- SECTION 2: BIẾN ĐIỆU, THANH NHẸ & ĐỌC LIỀN NHIỀU ÂM TIẾT (CHỈ PINYIN) -->
+        <!-- ===================================================================== -->
+        <section id="section-sandhi" class="hidden space-y-6">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+                <div class="border-b border-slate-100 pb-4">
+                    <h2 class="text-lg font-bold text-slate-900">Luyện Biến Điệu, Thanh Nhẹ & Đọc Liền Nhiều Âm Tiết (Chỉ Pinyin)</h2>
+                </div>
+
+                <!-- Bộ lọc chuyên đề ngữ âm -->
+                <div class="flex flex-wrap gap-2 mt-4">
+                    <button onclick="filterSandhi('neutral')" id="btn-sandhi-neutral" class="sandhi-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-red-600 text-white transition">
+                        Thanh nhẹ (轻声)
+                    </button>
+                    <button onclick="filterSandhi('tone3')" id="btn-sandhi-tone3" class="sandhi-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                        Biến điệu thanh 3 & Nửa thanh 3 (三声变调)
+                    </button>
+                    <button onclick="filterSandhi('yi')" id="btn-sandhi-yi" class="sandhi-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                        Biến điệu "一" (yī)
+                    </button>
+                    <button onclick="filterSandhi('bu')" id="btn-sandhi-bu" class="sandhi-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                        Biến điệu "不" (bù)
+                    </button>
+                    <button onclick="filterSandhi('multisyllabic')" id="btn-sandhi-multisyllabic" class="sandhi-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                        Đọc liền nhiều âm tiết (多音节连读)
+                    </button>
+                    <button onclick="filterSandhi('erhua')" id="btn-sandhi-erhua" class="sandhi-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                        Vần cuốn lưỡi (儿化韵)
+                    </button>
+                </div>
+
+                <!-- Hộp giải thích quy tắc biến điệu -->
+                <div id="sandhiRuleBox" class="mt-4 p-4 rounded-xl bg-blue-50 border border-blue-200 text-sm text-blue-900">
+                    <!-- Nội dung quy tắc cập nhật động -->
+                </div>
+
+                <!-- Lưới các thẻ luyện tập Pinyin -->
+                <div id="sandhiGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 mt-5">
+                    <!-- Render JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- SECTION 3: NHẬN MẶT CHỮ & ĐỌC (100% CHỮ HÁN - KHÔNG PINYIN, KHÔNG NGHĨA) -->
+        <!-- ===================================================================== -->
+        <section id="section-hanzi" class="hidden space-y-6">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900">Nhận Mặt Chữ & Đọc Theo Ngữ Cảnh Câu (100% Chữ Hán)</h2>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="toggleFocusMode()" id="focusModeBtn" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl border border-slate-300 transition">
+                            <i class="fa-solid fa-expand mr-1"></i> Chế độ Thẻ Lớn (Từng câu)
+                        </button>
+                        <select id="hanziLessonSelect" onchange="renderHanziSentences()" class="px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-red-500">
+                            <option value="all">Tất cả 15 Bài (Bài 1 - Bài 15)</option>
+                            <option value="1">Bài 1: 你好</option>
+                            <option value="2">Bài 2: 汉语不太难</option>
+                            <option value="3">Bài 3: 明天见</option>
+                            <option value="4">Bài 4: 你去哪儿</option>
+                            <option value="5">Bài 5: 这是王老师</option>
+                            <option value="6">Bài 6: 我学习汉语</option>
+                            <option value="7">Bài 7: 你吃什么</option>
+                            <option value="8">Bài 8: 苹果一斤多少钱</option>
+                            <option value="9">Bài 9: 我换人民币</option>
+                            <option value="10">Bài 10: 他住哪儿</option>
+                            <option value="11">Bài 11: 我们都是留学生</option>
+                            <option value="12">Bài 12: 你在哪儿学习汉语</option>
+                            <option value="13">Bài 13: 这是不是中药</option>
+                            <option value="14">Bài 14: 你的车是新的还是旧的</option>
+                            <option value="15">Bài 15: 你家有几口人</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Chế độ danh sách câu theo bài -->
+                <div id="hanziListContainer" class="space-y-6 mt-5">
+                    <!-- Render JS -->
+                </div>
+
+                <!-- Chế độ Thẻ Lớn (Flashcard từng câu) -->
+                <div id="hanziFocusContainer" class="hidden mt-6">
+                    <div class="max-w-3xl mx-auto bg-slate-50 border-2 border-slate-200 rounded-3xl p-8 sm:p-12 text-center shadow-sm">
+                        <div class="text-xs font-bold uppercase tracking-wider text-red-600 mb-4" id="focusLessonTag">BÀI 1</div>
+                        
+                        <div id="focusHanziText" class="hanzi-font text-3xl sm:text-5xl font-bold text-slate-900 leading-relaxed tracking-wide my-8 select-all">
+                            你好！
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-center gap-3 mt-8">
+                            <button onclick="prevFocusCard()" class="px-4 py-2.5 bg-white hover:bg-slate-100 text-slate-700 font-semibold rounded-xl border border-slate-300 transition">
+                                <i class="fa-solid fa-arrow-left mr-1"></i> Câu trước
+                            </button>
+                            <button id="focusMicBtn" onclick="toggleFocusRecording()" class="px-4 py-2.5 bg-white hover:bg-red-50 text-slate-700 font-semibold rounded-xl border border-slate-300 transition flex items-center gap-1.5" title="Ghi âm giọng đọc làm mẫu">
+                                <i class="fa-solid fa-microphone text-red-600"></i>
+                                <span class="text-xs">Ghi âm mẫu</span>
+                            </button>
+                            <button onclick="playCurrentFocusAudio()" id="focusPlayBtn" class="px-6 py-2.5 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-xl shadow-sm transition flex items-center gap-2">
+                                <i class="fa-solid fa-volume-high"></i> Nghe mẫu
+                            </button>
+                            <button onclick="nextFocusCard()" class="px-4 py-2.5 bg-white hover:bg-slate-100 text-slate-700 font-semibold rounded-xl border border-slate-300 transition">
+                                Câu tiếp <i class="fa-solid fa-arrow-right ml-1"></i>
+                            </button>
+                        </div>
+                        <div class="mt-4 text-xs text-slate-400 font-medium" id="focusCounter">1 / 100</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 mt-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-xs text-slate-500">
+            Hệ thống luyện phát âm & nhận mặt chữ Hán chuẩn hóa theo Giáo trình Hán ngữ 1 (Tập 1 - Quyển Thượng, Phiên bản 3).
+        </div>
+    </footer>
+
+    <script>
+        // =========================================================================
+        // CƠ SỞ DỮ LIỆU ĐƯỢC RÀ SOÁT TỪ GIÁO TRÌNH HÁN NGỮ 1 (BÀI 1 - BÀI 15)
+        // =========================================================================
+
+        // 1. Dữ liệu Bài tập Điền Khuyết (Thanh mẫu, Vận mẫu, Thanh điệu) - Chỉ Pinyin
+        const dictationData = [
+            // Bài 1: b p m f d t n l g k h | a o e i u ü ai ei ao ou
+            { lesson: "1", syllable: "bā", initial: "b", final: "ā", hanzi: "八" },
+            { lesson: "1", syllable: "pà", initial: "p", final: "à", hanzi: "怕" },
+            { lesson: "1", syllable: "mǎ", initial: "m", final: "ǎ", hanzi: "马" },
+            { lesson: "1", syllable: "fó", initial: "f", final: "ó", hanzi: "佛" },
+            { lesson: "1", syllable: "dà", initial: "d", final: "à", hanzi: "大" },
+            { lesson: "1", syllable: "tā", initial: "t", final: "ā", hanzi: "他" },
+            { lesson: "1", syllable: "nǚ", initial: "n", final: "ǚ", hanzi: "女" },
+            { lesson: "1", syllable: "lái", initial: "l", final: "ái", hanzi: "来" },
+            { lesson: "1", syllable: "gāo", initial: "g", final: "āo", hanzi: "高" },
+            { lesson: "1", syllable: "kǒu", initial: "k", final: "ǒu", hanzi: "口" },
+            { lesson: "1", syllable: "hǎo", initial: "h", final: "ǎo", hanzi: "好" },
+            { lesson: "1", syllable: "bái", initial: "b", final: "ái", hanzi: "白" },
+
+            // Bài 2: an en ang eng ong
+            { lesson: "2", syllable: "nán", initial: "n", final: "án", hanzi: "难" },
+            { lesson: "2", syllable: "hěn", initial: "h", final: "ěn", hanzi: "很" },
+            { lesson: "2", syllable: "máng", initial: "m", final: "áng", hanzi: "忙" },
+            { lesson: "2", syllable: "lěng", initial: "l", final: "ěng", hanzi: "冷" },
+            { lesson: "2", syllable: "hóng", initial: "h", final: "óng", hanzi: "红" },
+            { lesson: "2", syllable: "bān", initial: "b", final: "ān", hanzi: "班" },
+            { lesson: "2", syllable: "fēng", initial: "f", final: "ēng", hanzi: "风" },
+            { lesson: "2", syllable: "dǒng", initial: "d", final: "ǒng", hanzi: "懂" },
+
+            // Bài 3: j q x | ia ie iao iu ian in iang ing üe üan ün iong
+            { lesson: "3", syllable: "jiàn", initial: "j", final: "iàn", hanzi: "见" },
+            { lesson: "3", syllable: "qián", initial: "q", final: "ián", hanzi: "钱" },
+            { lesson: "3", syllable: "xìn", initial: "x", final: "ìn", hanzi: "信" },
+            { lesson: "3", syllable: "xué", initial: "x", final: "ué", hanzi: "学" },
+            { lesson: "3", syllable: "qù", initial: "q", final: "ù", hanzi: "去" },
+            { lesson: "3", syllable: "jiǔ", initial: "j", final: "iǔ", hanzi: "九" },
+            { lesson: "3", syllable: "xiǎo", initial: "x", final: "iǎo", hanzi: "小" },
+            { lesson: "3", syllable: "quán", initial: "q", final: "uán", hanzi: "全" },
+            { lesson: "3", syllable: "jūn", initial: "j", final: "ūn", hanzi: "军" },
+            { lesson: "3", syllable: "xióng", initial: "x", final: "ióng", hanzi: "雄" },
+
+            // Bài 4: z c s | -i er ua uo uai ui uan un uang ueng
+            { lesson: "4", syllable: "zài", initial: "z", final: "ài", hanzi: "在" },
+            { lesson: "4", syllable: "cài", initial: "c", final: "ài", hanzi: "菜" },
+            { lesson: "4", syllable: "sān", initial: "s", final: "ān", hanzi: "三" },
+            { lesson: "4", syllable: "zì", initial: "z", final: "ì", hanzi: "字" },
+            { lesson: "4", syllable: "cí", initial: "c", final: "í", hanzi: "词" },
+            { lesson: "4", syllable: "sì", initial: "s", final: "ì", hanzi: "四" },
+            { lesson: "4", syllable: "zuò", initial: "z", final: "uò", hanzi: "坐" },
+            { lesson: "4", syllable: "cuò", initial: "c", final: "uò", hanzi: "错" },
+            { lesson: "4", syllable: "suì", initial: "s", final: "uì", hanzi: "岁" },
+            { lesson: "4", syllable: "guó", initial: "g", final: "uó", hanzi: "国" },
+            { lesson: "4", syllable: "huí", initial: "h", final: "uí", hanzi: "回" },
+
+            // Bài 5: zh ch sh r | -i
+            { lesson: "5", syllable: "zhè", initial: "zh", final: "è", hanzi: "这" },
+            { lesson: "5", syllable: "chá", initial: "ch", final: "á", hanzi: "茶" },
+            { lesson: "5", syllable: "shì", initial: "sh", final: "ì", hanzi: "是" },
+            { lesson: "5", syllable: "rén", initial: "r", final: "én", hanzi: "人" },
+            { lesson: "5", syllable: "zhī", initial: "zh", final: "ī", hanzi: "知" },
+            { lesson: "5", syllable: "chī", initial: "ch", final: "ī", hanzi: "吃" },
+            { lesson: "5", syllable: "shī", initial: "sh", final: "ī", hanzi: "师" },
+            { lesson: "5", syllable: "rì", initial: "r", final: "ì", hanzi: "日" },
+            { lesson: "5", syllable: "shū", initial: "sh", final: "ū", hanzi: "书" },
+            { lesson: "5", syllable: "shuǐ", initial: "sh", final: "uǐ", hanzi: "水" },
+
+            // Bài 6 - 10: Phân biệt âm khó & thanh điệu tổng hợp
+            { lesson: "6-10", syllable: "qǐng", initial: "q", final: "ǐng", hanzi: "请" },
+            { lesson: "6-10", syllable: "xìng", initial: "x", final: "ìng", hanzi: "姓" },
+            { lesson: "6-10", syllable: "shéi", initial: "sh", final: "éi", hanzi: "谁" },
+            { lesson: "6-10", syllable: "qián", initial: "q", final: "ián", hanzi: "钱" },
+            { lesson: "6-10", syllable: "zhǎo", initial: "zh", final: "ǎo", hanzi: "找" },
+            { lesson: "6-10", syllable: "huàn", initial: "h", final: "uàn", hanzi: "换" },
+            { lesson: "6-10", syllable: "zhù", initial: "zh", final: "ù", hanzi: "住" },
+            { lesson: "6-10", syllable: "lóu", initial: "l", final: "óu", hanzi: "楼" }
+        ];
+
+        // 2. Dữ liệu Chuyên đề Ngữ âm (Biến điệu, Thanh nhẹ, Đọc liền nhiều âm tiết, Vần cuốn lưỡi) - Chỉ Pinyin
+        const sandhiData = {
+            neutral: {
+                title: "Thanh nhẹ (轻声) - Bài 2, 6, 7, 8, 10",
+                rule: "Âm tiết mang thanh nhẹ không có dấu thanh điệu, đọc rất nhẹ và ngắn. Độ cao phụ thuộc vào âm tiết đứng trước nó (ví dụ: sau thanh 3 đọc cao hơn, sau thanh 4 đọc thấp hẳn xuống).",
+                items: [
+                    { pinyin: "māma", hanzi: "妈妈", note: "Thanh 1 + nhẹ" },
+                    { pinyin: "bàba", hanzi: "爸爸", note: "Thanh 4 + nhẹ" },
+                    { pinyin: "gēge", hanzi: "哥哥", note: "Thanh 1 + nhẹ" },
+                    { pinyin: "didi", hanzi: "弟弟", note: "Thanh 4 + nhẹ" },
+                    { pinyin: "mèimei", hanzi: "妹妹", note: "Thanh 4 + nhẹ" },
+                    { pinyin: "nǎinai", hanzi: "奶奶", note: "Thanh 3 + nhẹ" },
+                    { pinyin: "hǎo ma", hanzi: "好吗", note: "Thanh 3 + nhẹ" },
+                    { pinyin: "máng ma", hanzi: "忙吗", note: "Thanh 2 + nhẹ" },
+                    { pinyin: "lèi le", hanzi: "累了", note: "Thanh 4 + nhẹ" },
+                    { pinyin: "bái de", hanzi: "白的", note: "Thanh 2 + nhẹ" },
+                    { pinyin: "tāmen", hanzi: "他们", note: "Thanh 1 + nhẹ" },
+                    { pinyin: "nǐmen", hanzi: "你们", note: "Thanh 3 + nhẹ" },
+                    { pinyin: "xièxie", hanzi: "谢谢", note: "Thanh 4 + nhẹ" },
+                    { pinyin: "kèqi", hanzi: "客气", note: "Thanh 4 + nhẹ" },
+                    { pinyin: "míngzi", hanzi: "名字", note: "Thanh 2 + nhẹ" },
+                    { pinyin: "rènshi", hanzi: "认识", note: "Thanh 4 + nhẹ" },
+                    { pinyin: "péngyou", hanzi: "朋友", note: "Thanh 2 + nhẹ" },
+                    { pinyin: "shénme", hanzi: "什么", note: "Thanh 2 + nhẹ" },
+                    { pinyin: "zhuōzi", hanzi: "桌子", note: "Thanh 1 + nhẹ" },
+                    { pinyin: "yǐzi", hanzi: "椅子", note: "Thanh 3 + nhẹ" },
+                    { pinyin: "jiǎozi", hanzi: "饺子", note: "Thanh 3 + nhẹ" },
+                    { pinyin: "bāozi", hanzi: "包子", note: "Thanh 1 + nhẹ" },
+                    { pinyin: "mántou", hanzi: "馒头", note: "Thanh 2 + nhẹ" },
+                    { pinyin: "dàifu", hanzi: "大夫", note: "Thanh 4 + nhẹ" },
+                    { pinyin: "xiānsheng", hanzi: "先生", note: "Thanh 1 + nhẹ" },
+                    { pinyin: "duōshao", hanzi: "多少", note: "Thanh 1 + nhẹ" },
+                    { pinyin: "piányi", hanzi: "便宜", note: "Thanh 2 + nhẹ" },
+                    { pinyin: "wǒmen", hanzi: "我们", note: "Thanh 3 + nhẹ" }
+                ]
+            },
+            tone3: {
+                title: "Biến điệu của Thanh 3 & Nửa Thanh 3 (三声变调) - Bài 1, 2, 5, 6, 9, 10",
+                rule: "1) Hai thanh 3 liền nhau: Thanh 3 đầu đọc thành thanh 2 (nǐ hǎo → ní hǎo). 2) Nửa thanh 3: Thanh 3 đứng trước thanh 1, 2, 4, nhẹ chỉ đọc phần xuống giọng, không đọc phần lên giọng. 3) Ba thanh 3 liền nhau: Hai thanh đầu biến thành thanh 2 (wǔbǎi měiyuán → wúbái měiyuán) hoặc 3 đầu đọc nửa thanh 3 (wǒ hěn hǎo → wǒ hén hǎo).",
+                items: [
+                    { pinyin: "nǐ hǎo", hanzi: "你好", note: "3 + 3 → 2 + 3" },
+                    { pinyin: "gěi nǐ", hanzi: "给你", note: "3 + 3 → 2 + 3" },
+                    { pinyin: "měihǎo", hanzi: "美好", note: "3 + 3 → 2 + 3" },
+                    { pinyin: "yǔfǎ", hanzi: "语法", note: "3 + 3 → 2 + 3" },
+                    { pinyin: "wǔbǎi", hanzi: "五百", note: "3 + 3 → 2 + 3" },
+                    { pinyin: "kěyǐ", hanzi: "可以", note: "3 + 3 → 2 + 3" },
+                    { pinyin: "fǔdǎo", hanzi: "辅导", note: "3 + 3 → 2 + 3" },
+                    { pinyin: "shǒubiǎo", hanzi: "手表", note: "3 + 3 → 2 + 3" },
+                    { pinyin: "xiǎojiě", hanzi: "小姐", note: "3 + 3 → 2 + 3" },
+                    { pinyin: "hěn gāo", hanzi: "很高", note: "Nửa thanh 3 + 1" },
+                    { pinyin: "hěn nán", hanzi: "很难", note: "Nửa thanh 3 + 2" },
+                    { pinyin: "hěn dà", hanzi: "很大", note: "Nửa thanh 3 + 4" },
+                    { pinyin: "hěn máng", hanzi: "很忙", note: "Nửa thanh 3 + 2" },
+                    { pinyin: "qǐng chī", hanzi: "请吃", note: "Nửa thanh 3 + 1" },
+                    { pinyin: "qǐng hē", hanzi: "请喝", note: "Nửa thanh 3 + 1" },
+                    { pinyin: "qǐng jìn", hanzi: "请进", note: "Nửa thanh 3 + 4" },
+                    { pinyin: "qǐng zuò", hanzi: "请坐", note: "Nửa thanh 3 + 4" },
+                    { pinyin: "wǒ hěn hǎo", hanzi: "我很好", note: "Ba thanh 3 liền nhau" },
+                    { pinyin: "wǔbǎi měiyuán", hanzi: "五百美元", note: "Ba thanh 3 liền nhau" },
+                    { pinyin: "wǒ yě hěn hǎo", hanzi: "我也很好", note: "Chuỗi thanh 3" }
+                ]
+            },
+            yi: {
+                title: "Biến điệu của “一” (yī) - Bài 7, 10",
+                rule: "Bản điệu của “一” là thanh 1 (yī). Khi đứng trước thanh 1, 2, 3 đọc thành thanh 4 (yì). Khi đứng trước thanh 4 đọc thành thanh 2 (yí). Đứng riêng, đếm số hoặc đọc mã số giữ nguyên thanh 1 (hoặc đọc yāo trong số hiệu).",
+                items: [
+                    { pinyin: "yìbān", hanzi: "一般", note: "Trước thanh 1 → yì" },
+                    { pinyin: "yì jīn", hanzi: "一斤", note: "Trước thanh 1 → yì" },
+                    { pinyin: "yì tiān", hanzi: "一天", note: "Trước thanh 1 → yì" },
+                    { pinyin: "yì zhāng", hanzi: "一张", note: "Trước thanh 1 → yì" },
+                    { pinyin: "yì shuāng", hanzi: "一双", note: "Trước thanh 1 → yì" },
+                    { pinyin: "yì yuán", hanzi: "一元", note: "Trước thanh 2 → yì" },
+                    { pinyin: "yì nián", hanzi: "一年", note: "Trước thanh 2 → yì" },
+                    { pinyin: "yì céng", hanzi: "一层", note: "Trước thanh 2 → yì" },
+                    { pinyin: "yì huí", hanzi: "一回", note: "Trước thanh 2 → yì" },
+                    { pinyin: "yì jié", hanzi: "一节", note: "Trước thanh 2 → yì" },
+                    { pinyin: "yì běn", hanzi: "一本", note: "Trước thanh 3 → yì" },
+                    { pinyin: "yì diǎn", hanzi: "一点", note: "Trước thanh 3 → yì" },
+                    { pinyin: "yì bǐ", hanzi: "一笔", note: "Trước thanh 3 → yì" },
+                    { pinyin: "yì kǒu", hanzi: "一口", note: "Trước thanh 3 → yì" },
+                    { pinyin: "yì wǎn", hanzi: "一碗", note: "Trước thanh 3 → yì" },
+                    { pinyin: "yí kè", hanzi: "一刻", note: "Trước thanh 4 → yí" },
+                    { pinyin: "yí jiàn", hanzi: "一件", note: "Trước thanh 4 → yí" },
+                    { pinyin: "yí zuò", hanzi: "一座", note: "Trước thanh 4 → yí" },
+                    { pinyin: "yí piàn", hanzi: "一片", note: "Trước thanh 4 → yí" },
+                    { pinyin: "yí ge", hanzi: "一个", note: "Trước thanh 4 gốc → yí" },
+                    { pinyin: "yíyàng", hanzi: "一样", note: "Trước thanh 4 → yí" },
+                    { pinyin: "yídìng", hanzi: "一定", note: "Trước thanh 4 → yí" }
+                ]
+            },
+            bu: {
+                title: "Biến điệu của “不” (bù) - Bài 3, 7, 9",
+                rule: "Bản điệu của “不” là thanh 4 (bù). Khi đứng trước một âm tiết mang thanh 4 khác, “不” biến thành thanh 2 (bú). Đứng trước thanh 1, 2, 3 giữ nguyên thanh 4.",
+                items: [
+                    { pinyin: "bù hē", hanzi: "不喝", note: "Trước thanh 1 → bù" },
+                    { pinyin: "bù chī", hanzi: "不吃", note: "Trước thanh 1 → bù" },
+                    { pinyin: "bù shuō", hanzi: "不说", note: "Trước thanh 1 → bù" },
+                    { pinyin: "bù duō", hanzi: "不多", note: "Trước thanh 1 → bù" },
+                    { pinyin: "bù tīng", hanzi: "不听", note: "Trước thanh 1 → bù" },
+                    { pinyin: "bù xīn", hanzi: "不新", note: "Trước thanh 1 → bù" },
+                    { pinyin: "bù nán", hanzi: "不难", note: "Trước thanh 2 → bù" },
+                    { pinyin: "bù máng", hanzi: "不忙", note: "Trước thanh 2 → bù" },
+                    { pinyin: "bù lái", hanzi: "不来", note: "Trước thanh 2 → bù" },
+                    { pinyin: "bù xué", hanzi: "不学", note: "Trước thanh 2 → bù" },
+                    { pinyin: "bù xíng", hanzi: "不行", note: "Trước thanh 2 → bù" },
+                    { pinyin: "bù néng", hanzi: "不能", note: "Trước thanh 2 → bù" },
+                    { pinyin: "bù hǎo", hanzi: "不好", note: "Trước thanh 3 → bù" },
+                    { pinyin: "bù xiǎo", hanzi: "不小", note: "Trước thanh 3 → bù" },
+                    { pinyin: "bù dǒng", hanzi: "不懂", note: "Trước thanh 3 → bù" },
+                    { pinyin: "bù mǎi", hanzi: "不买", note: "Trước thanh 3 → bù" },
+                    { pinyin: "bù lěng", hanzi: "不冷", note: "Trước thanh 3 → bù" },
+                    { pinyin: "bú qù", hanzi: "不去", note: "Trước thanh 4 → bú" },
+                    { pinyin: "bú xiè", hanzi: "不谢", note: "Trước thanh 4 → bú" },
+                    { pinyin: "bú yào", hanzi: "不要", note: "Trước thanh 4 → bú" },
+                    { pinyin: "bú kàn", hanzi: "不看", note: "Trước thanh 4 → bú" },
+                    { pinyin: "bú mài", hanzi: "不卖", note: "Trước thanh 4 → bú" },
+                    { pinyin: "bú pà", hanzi: "不怕", note: "Trước thanh 4 → bú" },
+                    { pinyin: "bú zuò", hanzi: "不做", note: "Trước thanh 4 → bú" },
+                    { pinyin: "bú è", hanzi: "不饿", note: "Trước thanh 4 → bú" },
+                    { pinyin: "bú shì", hanzi: "不是", note: "Trước thanh 4 → bú" },
+                    { pinyin: "bú kèqi", hanzi: "不客气", note: "Trước thanh 4 → bú" }
+                ]
+            },
+            multisyllabic: {
+                title: "Đọc liền nhiều âm tiết (多音节连读) - Bài 7, 8, 9, 10, 11",
+                rule: "Luyện đọc trôi chảy các cụm từ 3 - 4 âm tiết liên tiếp, chú ý trọng âm từ thường rơi vào âm tiết cuối cùng và giữ đúng cao độ các thanh điệu xen kẽ.",
+                items: [
+                    { pinyin: "chī mántou", hanzi: "吃馒头", note: "Bài 7" },
+                    { pinyin: "chī miànbāo", hanzi: "吃面包", note: "Bài 7" },
+                    { pinyin: "chī mǐfàn", hanzi: "吃米饭", note: "Bài 7" },
+                    { pinyin: "chī jiǎozi", hanzi: "吃饺子", note: "Bài 7" },
+                    { pinyin: "hē kāfēi", hanzi: "喝咖啡", note: "Bài 7" },
+                    { pinyin: "hē niúnǎi", hanzi: "喝牛奶", note: "Bài 7" },
+                    { pinyin: "hē píjiǔ", hanzi: "喝啤酒", note: "Bài 7" },
+                    { pinyin: "liúxuéshēng", hanzi: "留学生", note: "Bài 8" },
+                    { pinyin: "túshūguǎn", hanzi: "图书馆", note: "Bài 8" },
+                    { pinyin: "fēijīchǎng", hanzi: "飞机场", note: "Bài 8" },
+                    { pinyin: "huǒchēzhàn", hanzi: "火车站", note: "Bài 8" },
+                    { pinyin: "chūzūchē", hanzi: "出租车", note: "Bài 8" },
+                    { pinyin: "dàshǐguǎn", hanzi: "大使馆", note: "Bài 8" },
+                    { pinyin: "diànyǐngyuàn", hanzi: "电影院", note: "Bài 8" },
+                    { pinyin: "yùndònghuì", hanzi: "运动会", note: "Bài 8" },
+                    { pinyin: "tài guì le", hanzi: "太贵了", note: "Bài 8" },
+                    { pinyin: "tài tián le", hanzi: "太甜了", note: "Bài 8" },
+                    { pinyin: "tài lèi le", hanzi: "太累了", note: "Bài 8" },
+                    { pinyin: "qù yínháng", hanzi: "去银行", note: "Bài 9" },
+                    { pinyin: "huàn měiyuán", hanzi: "换美元", note: "Bài 9" },
+                    { pinyin: "mǎi dōngxi", hanzi: "买东西", note: "Bài 9" },
+                    { pinyin: "zhǎo língqián", hanzi: "找零钱", note: "Bài 9" },
+                    { pinyin: "jì shēngcí", hanzi: "记生词", note: "Bài 10" },
+                    { pinyin: "xiě Hànzì", hanzi: "写汉字", note: "Bài 10" },
+                    { pinyin: "dú kèwén", hanzi: "读课文", note: "Bài 10" },
+                    { pinyin: "tīng lùyīn", hanzi: "听录音", note: "Bài 10" },
+                    { pinyin: "zuò liànxí", hanzi: "做练习", note: "Bài 10" },
+                    { pinyin: "kàn diànyǐng", hanzi: "看电影", note: "Bài 10" },
+                    { pinyin: "fúwùyuán", hanzi: "服务员", note: "Bài 11" },
+                    { pinyin: "shòupiàoyuán", hanzi: "售票员", note: "Bài 11" },
+                    { pinyin: "gōngchéngshī", hanzi: "工程师", note: "Bài 11" },
+                    { pinyin: "shèyǐngshī", hanzi: "摄影师", note: "Bài 11" },
+                    { pinyin: "Zhōngwén ruǎnjiàn", hanzi: "中文软件", note: "Bài 11" },
+                    { pinyin: "Hàn-Yīng cídiǎn", hanzi: "汉英词典", note: "Bài 11" },
+                    { pinyin: "xuéshēng shítáng", hanzi: "学生食堂", note: "Bài 11" },
+                    { pinyin: "gǎigé kāifàng", hanzi: "改革开放", note: "Bài 11" },
+                    { pinyin: "xuéxí Hànyǔ", hanzi: "学习汉语", note: "Bài 11" }
+                ]
+            },
+            erhua: {
+                title: "Vần cuốn lưỡi (er 和儿化韵) - Bài 4, 8, 10",
+                rule: "Khi phát âm vần cuốn lưỡi, ở cuối âm tiết gốc đồng thời uốn cong đầu lưỡi lên. Trong phiên âm thêm chữ 'r' ở cuối.",
+                items: [
+                    { pinyin: "értóng", hanzi: "儿童", note: "Âm tiết er" },
+                    { pinyin: "érzi", hanzi: "儿子", note: "Âm tiết er" },
+                    { pinyin: "ěrjī", hanzi: "耳机", note: "Âm tiết er" },
+                    { pinyin: "ěrdou", hanzi: "耳朵", note: "Âm tiết er" },
+                    { pinyin: "èrbǎi", hanzi: "二百", note: "Âm tiết er" },
+                    { pinyin: "qù nǎr", hanzi: "去哪儿", note: "Vần cuốn lưỡi" },
+                    { pinyin: "qù nàr", hanzi: "去那儿", note: "Vần cuốn lưỡi" },
+                    { pinyin: "zài zhèr", hanzi: "在这儿", note: "Vần cuốn lưỡi" },
+                    { pinyin: "huà huàr", hanzi: "画画儿", note: "Vần cuốn lưỡi" },
+                    { pinyin: "yíxiàr", hanzi: "一下儿", note: "Vần cuốn lưỡi" },
+                    { pinyin: "yìdiǎnr", hanzi: "一点儿", note: "Vần cuốn lưỡi" },
+                    { pinyin: "yíhuìr", hanzi: "一会儿", note: "Vần cuốn lưỡi" },
+                    { pinyin: "yíkuàir", hanzi: "一块儿", note: "Vần cuốn lưỡi" },
+                    { pinyin: "hǎowánr", hanzi: "好玩儿", note: "Vần cuốn lưỡi" },
+                    { pinyin: "méi shìr", hanzi: "没事儿", note: "Vần cuốn lưỡi" },
+                    { pinyin: "liáo tiānr", hanzi: "聊天儿", note: "Vần cuốn lưỡi" },
+                    { pinyin: "chàng gēr", hanzi: "唱歌儿", note: "Vần cuốn lưỡi" },
+                    { pinyin: "miàntiáor", hanzi: "面条儿", note: "Vần cuốn lưỡi" }
+                ]
+            }
+        };
+
+        // 3. Dữ liệu Nhận Mặt Chữ Hán & Đọc Theo Câu (100% Chữ Hán, không Pinyin, không nghĩa Việt)
+        // Bao phủ toàn bộ từ vựng của 15 bài trong câu bài khóa & cụm từ mở rộng
+        const hanziLessonsData = [
+            {
+                lesson: 1,
+                title: "第一课：你好",
+                sentences: [
+                    "你好！",
+                    "一、五、八。",
+                    "大马、白马。",
+                    "女、口、不。",
+                    "你好吗？"
+                ]
+            },
+            {
+                lesson: 2,
+                title: "第二课：汉语不太难",
+                sentences: [
+                    "你忙吗？",
+                    "很忙。",
+                    "汉语难吗？",
+                    "不太难。",
+                    "爸爸、妈妈、哥哥、弟弟、妹妹。",
+                    "他很忙，她不太忙。",
+                    "男、好吗、忙吗、大吗、难吗、很好、很大、很难。"
+                ]
+            },
+            {
+                lesson: 3,
+                title: "第三课：明天见",
+                sentences: [
+                    "你学英语吗？",
+                    "不，学汉语。",
+                    "去北京吗？",
+                    "对。",
+                    "你去邮局寄信吗？",
+                    "不去。去银行取钱。",
+                    "明天见！",
+                    "六、七、九。",
+                    "学英语、学汉语、去北京、去邮局、去银行、去寄信、去取钱。"
+                ]
+            },
+            {
+                lesson: 4,
+                title: "第四课：你去哪儿",
+                sentences: [
+                    "今天星期几？",
+                    "今天星期二。",
+                    "星期一、星期三、星期四、星期五、星期六、星期天。",
+                    "你去哪儿？",
+                    "我去天安门，你去不去？",
+                    "不去，我回学校。",
+                    "对不起！",
+                    "没关系！",
+                    "再见！",
+                    "昨天、那儿。"
+                ]
+            },
+            {
+                lesson: 5,
+                title: "第五课：这是王老师",
+                sentences: [
+                    "这是王老师，这是我爸爸。",
+                    "王老师，您好！",
+                    "您好！请进！请坐！请喝茶！",
+                    "谢谢！",
+                    "不客气！",
+                    "工作忙吗？",
+                    "不太忙。",
+                    "身体好吗？",
+                    "很好！",
+                    "一、二、三、四、五、六、七、八、九、十。",
+                    "星期日。"
+                ]
+            },
+            {
+                lesson: 6,
+                title: "第六课：我学习汉语",
+                sentences: [
+                    "请问，你贵姓？",
+                    "我姓张。",
+                    "你叫什么名字？",
+                    "我叫张东。",
+                    "你是哪国人？",
+                    "我是中国人。你是哪国人？",
+                    "我是美国人。",
+                    "认识你很高兴。",
+                    "认识你我也很高兴。",
+                    "你学习什么？",
+                    "我学习汉语。",
+                    "汉语难吗？",
+                    "发音不太难，汉字很难。",
+                    "这是什么？这是书。这是什么书？这是中文书。",
+                    "这是谁的书？这是老师的书。",
+                    "那是什么杂志？那是英文杂志。",
+                    "那是谁的杂志？那是我朋友的杂志。",
+                    "英国、法国、德国、俄国、韩国、日本。"
+                ]
+            },
+            {
+                lesson: 7,
+                title: "第七课：你吃什么",
+                sentences: [
+                    "中午你去哪儿吃饭？",
+                    "我去食堂。",
+                    "你吃什么？",
+                    "我吃馒头。",
+                    "你要几个？",
+                    "一个。你也吃馒头吗？",
+                    "我不吃馒头，我吃米饭。你喝什么？",
+                    "我要一碗鸡蛋汤。",
+                    "不要，我喝啤酒。",
+                    "这些是什么？你要吗？",
+                    "这是饺子，这是包子，那是面条儿。",
+                    "一些、那些、喝酒、吃米饭、喝鸡蛋汤。"
+                ]
+            },
+            {
+                lesson: 8,
+                title: "第八课：苹果一斤多少钱",
+                sentences: [
+                    "您好，您买什么？",
+                    "我买水果。苹果一斤多少钱？",
+                    "六块。",
+                    "六块？太贵了。便宜点儿吧。",
+                    "你要多少？",
+                    "来五个吧。",
+                    "还要别的吗？",
+                    "橘子怎么卖？",
+                    "八块。",
+                    "要两斤吧。一共多少钱？",
+                    "一共二十一块三毛。你给二十一吧。",
+                    "好。给你钱。",
+                    "这是五十，找您二十九块。",
+                    "公斤、元、角、分、多、少。"
+                ]
+            },
+            {
+                lesson: 9,
+                title: "第九课：我换人民币",
+                sentences: [
+                    "下午我去图书馆，你去不去？",
+                    "我不去。我要去银行换钱。",
+                    "小姐，我换钱。",
+                    "您换什么钱？",
+                    "我换人民币。",
+                    "换多少？",
+                    "二百美元。",
+                    "请等一会儿。先生，给您钱。请数数。",
+                    "对。谢谢！",
+                    "不客气！",
+                    "上午、营业员、百、千、万、港币、日元、韩元、欧元。"
+                ]
+            },
+            {
+                lesson: 10,
+                title: "第十课：他住哪儿",
+                sentences: [
+                    "请问，这是办公室吗？",
+                    "是。你找谁？",
+                    "王老师在吗？我是他的学生。",
+                    "他不在。他在家呢。",
+                    "他住哪儿？",
+                    "他住十八号楼一门六零一房间。",
+                    "您知道他家的电话号码吗？",
+                    "知道，六二九三一零七四。",
+                    "他的手机号码是多少？",
+                    "不知道。",
+                    "谢谢您。",
+                    "不客气。",
+                    "办公、找老师、在办公室、零。"
+                ]
+            },
+            {
+                lesson: 11,
+                title: "第十一课：我们都是留学生",
+                sentences: [
+                    "我先介绍一下儿，这是马校长，这位是王教授。",
+                    "欢迎您，王教授。",
+                    "谢谢！",
+                    "你是留学生吗？",
+                    "是。",
+                    "罗兰也是留学生吗？",
+                    "她也是留学生。我们都是留学生。",
+                    "张东和田芳也都不是留学生吗？",
+                    "不，他们俩不是留学生。他们都是中国学生。",
+                    "他是中国人吗？",
+                    "是。",
+                    "你也是中国人吗？",
+                    "不是。我是韩国人。",
+                    "对不起。",
+                    "没什么。",
+                    "秘书、你们、和、经理、护士、律师、大夫、记者。"
+                ]
+            },
+            {
+                lesson: 12,
+                title: "第十二课：你在哪儿学习汉语",
+                sentences: [
+                    "你在哪儿学习汉语？",
+                    "在北京语言大学。",
+                    "你们的老师怎么样？",
+                    "很好！",
+                    "你觉得学习汉语难吗？",
+                    "我觉得汉语语法不太难。听和说也比较容易，但是读和写很难。",
+                    "我给你们介绍一下儿，这位是新同学，是我的同屋。",
+                    "你好！你在哪个班学习？",
+                    "在一零三班。",
+                    "你们的老师是谁？",
+                    "我们的老师是林老师。"
+                ]
+            },
+            {
+                lesson: 13,
+                title: "第十三课：这是不是中药",
+                sentences: [
+                    "这个黑箱子很重。",
+                    "那个红箱子不重，很轻。",
+                    "这是不是中药？",
+                    "这不是中药，这是茶叶。",
+                    "这是一些药，那是日用品。",
+                    "你的箱子是新的还是旧的？",
+                    "有的是新的，有的是旧的。",
+                    "没有、雨伞、词典、电脑、汽车、电视、冰箱。"
+                ]
+            },
+            {
+                lesson: 14,
+                title: "第十四课：你的车是新的还是旧的",
+                sentences: [
+                    "您身体好吗？",
+                    "很好，谢谢。你呢？",
+                    "我也不错。最近工作忙不忙？",
+                    "有一点儿忙。",
+                    "你的自行车是新的还是旧的？",
+                    "是新的。你的呢？",
+                    "我的是旧的。",
+                    "啊，我的车在那儿呢。",
+                    "颜色、蓝、绿、红、白、黑。"
+                ]
+            },
+            {
+                lesson: 15,
+                title: "第十五课：你家有几口人",
+                sentences: [
+                    "你家有几口人？",
+                    "我家有五口人：爸爸、妈妈、哥哥、姐姐和我。",
+                    "你哥哥做什么工作？",
+                    "他是大夫。",
+                    "你们公司有多少员工？",
+                    "大概有一百多个员工。",
+                    "都是中国员工吗？",
+                    "不都是中国员工，也有外国员工。",
+                    "照片、全、只、做、医院、商店、公司。"
+                ]
+            }
+        ];
+
+        // =========================================================================
+        // BIẾN TRẠNG THÁI & KHỞI TẠO
+        // =========================================================================
+        let activeInputElement = null;
+        let currentSandhiCategory = 'neutral';
+        let isFocusMode = false;
+        let focusSentencesList = [];
+        let currentFocusIndex = 0;
+
+        // Lưu trữ file âm thanh ghi âm riêng cho từng câu theo key duy nhất
+        const customAudioMap = {};
+        let currentCustomAudioPlayer = null;
+        let mediaRecorder = null;
+        let recordedChunks = [];
+        let activeRecordingKey = null;
+        let activeRecordingBtns = null;
+
+        const toneChars = [
+            'ā', 'á', 'ǎ', 'à',
+            'ō', 'ó', 'ǒ', 'ò',
+            'ē', 'é', 'ě', 'è',
+            'ī', 'í', 'ǐ', 'ì',
+            'ū', 'ú', 'ǔ', 'ù',
+            'ǖ', 'ǘ', 'ǚ', 'ǜ', 'ü'
+        ];
+
+        window.onload = function () {
+            initToneToolbar();
+            renderDictationExercises();
+            renderSandhiSection('neutral');
+            renderHanziSentences();
+        };
+
+        // =========================================================================
+        // TIỆN ÍCH CHUNG: THÔNG BÁO, CHUYỂN TAB, PHÁT ÂM TTS & GHI ÂM MẪU
+        // =========================================================================
+        function showToast(message, type = 'info') {
+            const toastBox = document.getElementById('toastBox');
+            const toastIcon = document.getElementById('toastIcon');
+            const toastMessage = document.getElementById('toastMessage');
+
+            toastMessage.textContent = message;
+            if (type === 'success') {
+                toastIcon.className = 'fa-solid fa-circle-check text-emerald-400';
+            } else if (type === 'error') {
+                toastIcon.className = 'fa-solid fa-circle-exclamation text-red-400';
+            } else {
+                toastIcon.className = 'fa-solid fa-circle-info text-blue-400';
+            }
+
+            toastBox.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toastBox.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active', 'bg-red-600', 'text-white', 'shadow-xs');
+                btn.classList.add('text-slate-600', 'hover:bg-slate-100');
+            });
+
+            const activeTabBtn = document.getElementById(`tab-${tabName}`);
+            if (activeTabBtn) {
+                activeTabBtn.classList.add('active', 'bg-red-600', 'text-white', 'shadow-xs');
+                activeTabBtn.classList.remove('text-slate-600', 'hover:bg-slate-100');
+            }
+
+            ['dictation', 'sandhi', 'hanzi'].forEach(sec => {
+                const sectionEl = document.getElementById(`section-${sec}`);
+                if (sectionEl) {
+                    if (sec === tabName) {
+                        sectionEl.classList.remove('hidden');
+                    } else {
+                        sectionEl.classList.add('hidden');
+                    }
+                }
+            });
+        }
+
+        function initToneToolbar() {
+            const toolbar = document.getElementById('toneToolbar');
+            if (!toolbar) return;
+
+            toolbar.innerHTML = toneChars.map(char => `
+                <button type="button" onmousedown="event.preventDefault(); insertToneChar('${char}')"
+                    class="tone-btn w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-white hover:bg-amber-200 border border-amber-300 text-slate-800 font-bold text-sm flex items-center justify-center shadow-2xs transition">
+                    ${char}
+                </button>
+            `).join('');
+        }
+
+        function insertToneChar(char) {
+            if (!activeInputElement) {
+                showToast('Hãy bấm vào một ô trống điền khuyết trước khi chọn dấu thanh.', 'info');
+                return;
+            }
+            const start = activeInputElement.selectionStart || activeInputElement.value.length;
+            const end = activeInputElement.selectionEnd || activeInputElement.value.length;
+            const val = activeInputElement.value;
+            activeInputElement.value = val.substring(0, start) + char + val.substring(end);
+            activeInputElement.focus();
+            activeInputElement.setSelectionRange(start + char.length, start + char.length);
+        }
+
+        // Bắt đầu hoặc dừng ghi âm trực tiếp làm file mẫu cho một câu cụ thể
+        async function toggleRecordItemAudio(itemKey, micBtnId, playBtnId) {
+            // Nếu đang ghi âm chính câu này -> dừng ghi âm và lưu
+            if (mediaRecorder && mediaRecorder.state === 'recording' && activeRecordingKey === itemKey) {
+                mediaRecorder.stop();
+                return;
+            }
+
+            // Nếu đang ghi âm câu khác -> dừng câu đó trước
+            if (mediaRecorder && mediaRecorder.state === 'recording') {
+                mediaRecorder.stop();
+            }
+
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                showToast('Trình duyệt không hỗ trợ ghi âm trực tiếp.', 'error');
+                return;
+            }
+
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                recordedChunks = [];
+                mediaRecorder = new MediaRecorder(stream);
+                activeRecordingKey = itemKey;
+                activeRecordingBtns = { micBtnId, playBtnId };
+
+                mediaRecorder.ondataavailable = (e) => {
+                    if (e.data && e.data.size > 0) {
+                        recordedChunks.push(e.data);
+                    }
+                };
+
+                mediaRecorder.onstop = () => {
+                    const audioBlob = new Blob(recordedChunks, { type: 'audio/webm' });
+                    if (customAudioMap[itemKey]) {
+                        URL.revokeObjectURL(customAudioMap[itemKey]);
+                    }
+                    customAudioMap[itemKey] = URL.createObjectURL(audioBlob);
+
+                    // Dừng micro
+                    stream.getTracks().forEach(track => track.stop());
+
+                    // Khôi phục giao diện nút Micro
+                    const micBtn = document.getElementById(micBtnId);
+                    if (micBtn) {
+                        micBtn.classList.remove('bg-red-600', 'text-white', 'animate-pulse', 'border-red-600');
+                        micBtn.classList.add('bg-white', 'text-slate-600', 'border-slate-300');
+                        micBtn.innerHTML = `<i class="fa-solid fa-microphone text-[11px]"></i>`;
+                    }
+
+                    // Đổi màu nút Loa sang xanh lá báo hiệu đã có âm thanh mẫu tự ghi
+                    const playBtn = document.getElementById(playBtnId);
+                    if (playBtn) {
+                        playBtn.classList.remove('bg-red-100', 'hover:bg-red-200', 'text-red-600', 'bg-slate-100', 'text-slate-600', 'text-slate-700');
+                        playBtn.classList.add('bg-emerald-600', 'hover:bg-emerald-700', 'text-white');
+                    }
+
+                    activeRecordingKey = null;
+                    if (isFocusMode) updateFocusCardUI();
+                    showToast('Đã lưu bản ghi âm làm âm thanh mẫu!', 'success');
+                };
+
+                mediaRecorder.start();
+
+                // Hiệu ứng đang ghi âm trên nút micro
+                const micBtn = document.getElementById(micBtnId);
+                if (micBtn) {
+                    micBtn.classList.remove('bg-white', 'text-slate-600', 'border-slate-300');
+                    micBtn.classList.add('bg-red-600', 'text-white', 'animate-pulse', 'border-red-600');
+                    micBtn.innerHTML = `<i class="fa-solid fa-stop text-[11px]"></i>`;
+                }
+                if (isFocusMode) updateFocusCardUI();
+                showToast('Đang ghi âm... Bấm lại nút đỏ để dừng và lưu.', 'info');
+            } catch (err) {
+                showToast('Vui lòng cấp quyền truy cập Micro để ghi âm.', 'error');
+            }
+        }
+
+        // Phát âm: Ưu tiên phát bản ghi âm riêng nếu câu đó đã được ghi âm, nếu không thì dùng giọng AI
+        function playItemAudio(itemKey, fallbackHanzi, rate = 0.85) {
+            if (currentCustomAudioPlayer) {
+                currentCustomAudioPlayer.pause();
+                currentCustomAudioPlayer.currentTime = 0;
+            }
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+
+            if (customAudioMap[itemKey]) {
+                currentCustomAudioPlayer = new Audio(customAudioMap[itemKey]);
+                currentCustomAudioPlayer.playbackRate = rate < 0.7 ? 0.75 : 1.0;
+                currentCustomAudioPlayer.play().catch(() => {
+                    showToast('Không thể phát bản ghi âm mẫu.', 'error');
+                });
+                return;
+            }
+
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(fallbackHanzi);
+                utterance.lang = 'zh-CN';
+                utterance.rate = rate;
+                window.speechSynthesis.speak(utterance);
+            } else {
+                showToast('Trình duyệt không hỗ trợ phát âm tự động.', 'error');
+            }
+        }
+
+        // =========================================================================
+        // LOGIC PHẦN 1: NGHE & ĐIỀN KHUYẾT (CHỈ PINYIN)
+        // =========================================================================
+        function renderDictationExercises() {
+            const lessonFilter = document.getElementById('dictationLessonSelect').value;
+            const mode = document.getElementById('dictationModeSelect').value;
+            const grid = document.getElementById('dictationGrid');
+
+            const filtered = dictationData.filter(item => lessonFilter === 'all' || item.lesson === lessonFilter);
+
+            document.getElementById('dictationScore').textContent = '0';
+            document.getElementById('dictationTotal').textContent = filtered.length;
+
+            grid.innerHTML = filtered.map((item, idx) => {
+                const itemKey = `dict_${item.lesson}_${item.syllable}_${idx}`;
+                const playBtnId = `play_${itemKey}`;
+                const micBtnId = `mic_${itemKey}`;
+                const hasCustomAudio = Boolean(customAudioMap[itemKey]);
+                const playBtnClass = hasCustomAudio
+                    ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                    : 'bg-red-100 hover:bg-red-200 text-red-600';
+
+                let promptHtml = '';
+                if (mode === 'initial') {
+                    promptHtml = `
+                        <div class="flex items-center justify-center gap-1.5 text-2xl font-bold text-slate-800">
+                            <input type="text" data-answer="${item.initial}" onfocus="activeInputElement = this" placeholder="?"
+                                class="dictation-input w-14 text-center py-1.5 border-2 border-slate-300 rounded-lg focus:outline-none focus:border-red-500 bg-white text-red-600 font-bold">
+                            <span>${item.final}</span>
+                        </div>
+                    `;
+                } else if (mode === 'final') {
+                    promptHtml = `
+                        <div class="flex items-center justify-center gap-1.5 text-2xl font-bold text-slate-800">
+                            <span>${item.initial}</span>
+                            <input type="text" data-answer="${item.final}" onfocus="activeInputElement = this" placeholder="?"
+                                class="dictation-input w-20 text-center py-1.5 border-2 border-slate-300 rounded-lg focus:outline-none focus:border-red-500 bg-white text-red-600 font-bold">
+                        </div>
+                    `;
+                } else {
+                    promptHtml = `
+                        <div class="flex items-center justify-center">
+                            <input type="text" data-answer="${item.syllable}" onfocus="activeInputElement = this" placeholder="Nhập Pinyin..."
+                                class="dictation-input w-36 text-center py-1.5 border-2 border-slate-300 rounded-lg focus:outline-none focus:border-red-500 bg-white text-red-600 font-bold text-xl">
+                        </div>
+                    `;
+                }
+
+                return `
+                    <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-white transition flex flex-col justify-between gap-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-slate-400">Câu ${idx + 1} • Bài ${item.lesson}</span>
+                            <div class="flex items-center gap-1.5">
+                                <button id="${micBtnId}" onclick="toggleRecordItemAudio('${itemKey}', '${micBtnId}', '${playBtnId}')" title="Ghi âm giọng đọc mẫu cho câu ${idx + 1}"
+                                    class="w-8 h-8 rounded-full bg-white hover:bg-red-50 text-slate-600 border border-slate-300 flex items-center justify-center transition">
+                                    <i class="fa-solid fa-microphone text-[11px]"></i>
+                                </button>
+                                <button id="${playBtnId}" onclick="playItemAudio('${itemKey}', '${item.hanzi}', 0.8)" title="Nghe tốc độ chuẩn"
+                                    class="w-8 h-8 rounded-full ${playBtnClass} flex items-center justify-center transition">
+                                    <i class="fa-solid fa-volume-high text-xs"></i>
+                                </button>
+                                <button onclick="playItemAudio('${itemKey}', '${item.hanzi}', 0.5)" title="Nghe chậm"
+                                    class="w-8 h-8 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-700 flex items-center justify-center transition text-xs font-bold">
+                                    0.5x
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="my-1">
+                            ${promptHtml}
+                        </div>
+
+                        <div class="flex items-center justify-between text-xs pt-2 border-t border-slate-100">
+                            <span class="status-label text-slate-400">Nghe và điền khuyết</span>
+                            <button onclick="revealSingleDictation(this)" class="text-slate-500 hover:text-red-600 font-medium underline">
+                                Xem đáp án
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function revealSingleDictation(btn) {
+            const card = btn.closest('div.p-4');
+            const input = card.querySelector('.dictation-input');
+            const status = card.querySelector('.status-label');
+            const ans = input.getAttribute('data-answer');
+            input.value = ans;
+            input.classList.remove('border-red-500', 'text-red-700');
+            input.classList.add('border-emerald-500', 'text-emerald-700', 'bg-emerald-50');
+            status.innerHTML = `<span class="text-emerald-600 font-semibold">Đáp án: ${ans}</span>`;
+        }
+
+        function checkAllDictation() {
+            const inputs = document.querySelectorAll('.dictation-input');
+            let correctCount = 0;
+
+            inputs.forEach(input => {
+                const userVal = input.value.trim().toLowerCase();
+                const expected = input.getAttribute('data-answer').toLowerCase();
+                const card = input.closest('div.p-4');
+                const status = card.querySelector('.status-label');
+
+                if (userVal === expected) {
+                    correctCount++;
+                    input.classList.remove('border-red-500', 'bg-red-50');
+                    input.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-700');
+                    status.innerHTML = `<span class="text-emerald-600 font-semibold"><i class="fa-solid fa-check mr-1"></i>Chính xác!</span>`;
+                } else {
+                    input.classList.remove('border-emerald-500', 'bg-emerald-50', 'text-emerald-700');
+                    input.classList.add('border-red-500', 'bg-red-50', 'text-red-700');
+                    status.innerHTML = `<span class="text-red-600 font-semibold"><i class="fa-solid fa-xmark mr-1"></i>Sai (Đúng: ${expected})</span>`;
+                }
+            });
+
+            document.getElementById('dictationScore').textContent = correctCount;
+            showToast(`Bạn đã làm đúng ${correctCount}/${inputs.length} câu!`, correctCount === inputs.length ? 'success' : 'info');
+        }
+
+        function resetDictation() {
+            renderDictationExercises();
+            showToast('Đã làm mới bài tập điền khuyết.', 'info');
+        }
+
+        // =========================================================================
+        // LOGIC PHẦN 2: BIẾN ĐIỆU, THANH NHẸ & ĐỌC LIỀN NHIỀU ÂM TIẾT (CHỈ PINYIN)
+        // =========================================================================
+        function filterSandhi(category) {
+            currentSandhiCategory = category;
+            document.querySelectorAll('.sandhi-filter-btn').forEach(btn => {
+                btn.classList.remove('bg-red-600', 'text-white');
+                btn.classList.add('bg-slate-100', 'text-slate-700');
+            });
+            const activeBtn = document.getElementById(`btn-sandhi-${category}`);
+            activeBtn.classList.remove('bg-slate-100', 'text-slate-700');
+            activeBtn.classList.add('bg-red-600', 'text-white');
+
+            renderSandhiSection(category);
+        }
+
+        function renderSandhiSection(category) {
+            const data = sandhiData[category];
+            const ruleBox = document.getElementById('sandhiRuleBox');
+            const grid = document.getElementById('sandhiGrid');
+
+            ruleBox.innerHTML = `
+                <div class="font-bold text-blue-950 mb-1"><i class="fa-solid fa-book-open mr-1.5"></i>${data.title}</div>
+                <p class="text-blue-800 leading-relaxed">${data.rule}</p>
+            `;
+
+            // Tuyệt đối chỉ hiển thị Pinyin & ghi chú quy tắc, không hiển thị chữ Hán hay nghĩa tiếng Việt ở phần luyện nhận biết ngữ âm này
+            grid.innerHTML = data.items.map((item, idx) => {
+                const itemKey = `sandhi_${category}_${idx}`;
+                const playBtnId = `play_${itemKey}`;
+                const micBtnId = `mic_${itemKey}`;
+                const hasCustomAudio = Boolean(customAudioMap[itemKey]);
+                const playBtnClass = hasCustomAudio
+                    ? 'bg-emerald-600 text-white'
+                    : 'bg-slate-100 group-hover:bg-red-600 group-hover:text-white text-slate-600';
+
+                return `
+                <div onclick="playItemAudio('${itemKey}', '${item.hanzi}', 0.8)" role="button" tabindex="0"
+                    class="cursor-pointer group p-4 rounded-xl border border-slate-200 bg-white hover:border-red-400 hover:shadow-md transition text-left flex flex-col justify-between gap-2">
+                    <div class="flex items-center justify-between w-full gap-1">
+                        <span class="text-xs font-medium text-slate-400 group-hover:text-red-500 truncate">${item.note}</span>
+                        <div class="flex items-center gap-1 shrink-0" onclick="event.stopPropagation()">
+                            <button id="${micBtnId}" onclick="toggleRecordItemAudio('${itemKey}', '${micBtnId}', '${playBtnId}')" title="Ghi âm mẫu"
+                                class="w-7 h-7 rounded-full bg-white hover:bg-red-50 text-slate-600 border border-slate-300 flex items-center justify-center transition">
+                                <i class="fa-solid fa-microphone text-[10px]"></i>
+                            </button>
+                            <button id="${playBtnId}" onclick="playItemAudio('${itemKey}', '${item.hanzi}', 0.8)" title="Nghe phát âm"
+                                class="w-7 h-7 rounded-full ${playBtnClass} flex items-center justify-center transition">
+                                <i class="fa-solid fa-volume-high text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="text-lg sm:text-xl font-bold text-slate-800 group-hover:text-red-700 tracking-wide">
+                        ${item.pinyin}
+                    </div>
+                </div>
+            `}).join('');
+        }
+
+        // =========================================================================
+        // LOGIC PHẦN 3: NHẬN MẶT CHỮ & ĐỌC (100% CHỮ HÁN - KHÔNG PINYIN, KHÔNG NGHĨA)
+        // =========================================================================
+        function renderHanziSentences() {
+            const selectedLesson = document.getElementById('hanziLessonSelect').value;
+            const listContainer = document.getElementById('hanziListContainer');
+
+            const filteredLessons = hanziLessonsData.filter(l => selectedLesson === 'all' || l.lesson.toString() === selectedLesson);
+
+            // Cập nhật danh sách cho chế độ Thẻ Lớn (Focus Mode)
+            focusSentencesList = [];
+            filteredLessons.forEach(l => {
+                l.sentences.forEach((s, sIdx) => {
+                    focusSentencesList.push({
+                        key: `hanzi_${l.lesson}_${sIdx}`,
+                        lessonTitle: l.title,
+                        text: s
+                    });
+                });
+            });
+            currentFocusIndex = 0;
+            updateFocusCardUI();
+
+            // Render danh sách 100% chữ Hán
+            listContainer.innerHTML = filteredLessons.map(lessonObj => `
+                <div class="border border-slate-200 rounded-2xl overflow-hidden bg-white">
+                    <div class="bg-slate-100 px-5 py-3 border-b border-slate-200 flex items-center justify-between">
+                        <h3 class="hanzi-font font-bold text-lg text-slate-800">${lessonObj.title}</h3>
+                        <button onclick="playWholeLesson(${lessonObj.lesson})" class="text-xs font-semibold px-3 py-1.5 bg-white hover:bg-red-50 text-red-600 border border-slate-300 rounded-lg transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-play"></i> Đọc cả bài
+                        </button>
+                    </div>
+                    <div class="divide-y divide-slate-100">
+                        ${lessonObj.sentences.map((sentence, idx) => {
+                            const itemKey = `hanzi_${lessonObj.lesson}_${idx}`;
+                            const playBtnId = `play_${itemKey}`;
+                            const micBtnId = `mic_${itemKey}`;
+                            const hasCustomAudio = Boolean(customAudioMap[itemKey]);
+                            const playBtnClass = hasCustomAudio
+                                ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                                : 'bg-slate-100 hover:bg-red-600 hover:text-white text-slate-700';
+
+                            return `
+                            <div class="p-4 sm:px-6 hover:bg-red-50/30 transition flex items-center justify-between gap-4">
+                                <div class="flex items-start gap-3">
+                                    <span class="text-xs font-bold text-slate-400 mt-2 select-none">${idx + 1}.</span>
+                                    <p class="hanzi-font text-2xl sm:text-3xl font-medium text-slate-900 leading-relaxed tracking-wide">
+                                        ${sentence}
+                                    </p>
+                                </div>
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    <button id="${micBtnId}" onclick="toggleRecordItemAudio('${itemKey}', '${micBtnId}', '${playBtnId}')" title="Ghi âm giọng đọc mẫu cho câu này"
+                                        class="w-10 h-10 rounded-xl bg-white hover:bg-red-50 text-slate-600 border border-slate-300 flex items-center justify-center transition">
+                                        <i class="fa-solid fa-microphone text-xs"></i>
+                                    </button>
+                                    <button id="${playBtnId}" onclick="playItemAudio('${itemKey}', '${sentence.replace(/'/g, "\\'")}', 0.85)" title="Nghe phát âm mẫu"
+                                        class="w-10 h-10 rounded-xl ${playBtnClass} flex items-center justify-center transition">
+                                        <i class="fa-solid fa-volume-high"></i>
+                                    </button>
+                                    <button onclick="playItemAudio('${itemKey}', '${sentence.replace(/'/g, "\\'")}', 0.55)" title="Đọc chậm từng chữ"
+                                        class="px-2.5 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold flex items-center justify-center transition">
+                                        Chậm
+                                    </button>
+                                </div>
+                            </div>
+                        `}).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function playWholeLesson(lessonNum) {
+            const lessonObj = hanziLessonsData.find(l => l.lesson === lessonNum);
+            if (!lessonObj) return;
+            const fullText = lessonObj.sentences.join(' ');
+            playItemAudio(`whole_lesson_${lessonNum}`, fullText, 0.85);
+            showToast(`Đang đọc toàn bộ ${lessonObj.title}...`, 'info');
+        }
+
+        function toggleFocusMode() {
+            isFocusMode = !isFocusMode;
+            const listContainer = document.getElementById('hanziListContainer');
+            const focusContainer = document.getElementById('hanziFocusContainer');
+            const btn = document.getElementById('focusModeBtn');
+
+            if (isFocusMode) {
+                listContainer.classList.add('hidden');
+                focusContainer.classList.remove('hidden');
+                btn.innerHTML = `<i class="fa-solid fa-list mr-1"></i> Chế độ Danh Sách`;
+                btn.classList.add('bg-red-50', 'text-red-600', 'border-red-300');
+                updateFocusCardUI();
+            } else {
+                listContainer.classList.remove('hidden');
+                focusContainer.classList.add('hidden');
+                btn.innerHTML = `<i class="fa-solid fa-expand mr-1"></i> Chế độ Thẻ Lớn (Từng câu)`;
+                btn.classList.remove('bg-red-50', 'text-red-600', 'border-red-300');
+            }
+        }
+
+        function updateFocusCardUI() {
+            if (focusSentencesList.length === 0) return;
+            const current = focusSentencesList[currentFocusIndex];
+            document.getElementById('focusLessonTag').textContent = current.lessonTitle;
+            document.getElementById('focusHanziText').textContent = current.text;
+            document.getElementById('focusCounter').textContent = `${currentFocusIndex + 1} / ${focusSentencesList.length}`;
+
+            const focusPlayBtn = document.getElementById('focusPlayBtn');
+            if (focusPlayBtn) {
+                if (customAudioMap[current.key]) {
+                    focusPlayBtn.classList.remove('bg-red-600', 'hover:bg-red-700');
+                    focusPlayBtn.classList.add('bg-emerald-600', 'hover:bg-emerald-700');
+                } else {
+                    focusPlayBtn.classList.remove('bg-emerald-600', 'hover:bg-emerald-700');
+                    focusPlayBtn.classList.add('bg-red-600', 'hover:bg-red-700');
+                }
+            }
+
+            const focusMicBtn = document.getElementById('focusMicBtn');
+            if (focusMicBtn) {
+                if (activeRecordingKey === current.key) {
+                    focusMicBtn.classList.add('bg-red-600', 'text-white', 'animate-pulse');
+                    focusMicBtn.innerHTML = `<i class="fa-solid fa-stop"></i> <span class="text-xs">Dừng ghi</span>`;
+                } else {
+                    focusMicBtn.classList.remove('bg-red-600', 'text-white', 'animate-pulse');
+                    focusMicBtn.innerHTML = `<i class="fa-solid fa-microphone text-red-600"></i> <span class="text-xs">Ghi âm mẫu</span>`;
+                }
+            }
+        }
+
+        function toggleFocusRecording() {
+            if (focusSentencesList.length === 0) return;
+            const current = focusSentencesList[currentFocusIndex];
+            toggleRecordItemAudio(current.key, `mic_${current.key}`, `play_${current.key}`);
+        }
+
+        function playCurrentFocusAudio() {
+            if (focusSentencesList.length === 0) return;
+            const current = focusSentencesList[currentFocusIndex];
+            playItemAudio(current.key, current.text, 0.85);
+        }
+
+        function nextFocusCard() {
+            if (focusSentencesList.length === 0) return;
+            currentFocusIndex = (currentFocusIndex + 1) % focusSentencesList.length;
+            updateFocusCardUI();
+        }
+
+        function prevFocusCard() {
+            if (focusSentencesList.length === 0) return;
+            currentFocusIndex = (currentFocusIndex - 1 + focusSentencesList.length) % focusSentencesList.length;
+            updateFocusCardUI();
+        }
+    </script>
+</body>
+</html>
